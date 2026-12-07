@@ -20,7 +20,8 @@ class CommentArea extends Component {
 		this.controller = new AbortController();
 		const { signal } = this.controller;
 
-		this.setState({ isLoading: true, fetchError: null });
+		// comments: [] → durante il caricamento non restano quelle del libro prima
+		this.setState({ comments: [], isLoading: true, fetchError: null });
 
 		try {
 			const response = await fetch(COMMENTS_URL + this.props.asin, {
@@ -37,8 +38,11 @@ class CommentArea extends Component {
 		}
 	};
 
-	// Dopo una POST riuscita aggiungo la recensione senza mutare lo stato
+	// Dopo una POST riuscita aggiungo la recensione senza mutare lo stato.
+	// Se nel frattempo è stato selezionato un altro libro la ignoro:
+	// appartiene al libro di prima e non va mostrata in questa lista.
 	addComment = (newComment) => {
+		if (newComment.elementId !== this.props.asin) return;
 		this.setState((prevState) => ({
 			comments: [...prevState.comments, newComment],
 		}));
@@ -63,8 +67,25 @@ class CommentArea extends Component {
 		}
 	};
 
+	// Ora CommentArea resta sempre montata: componentDidMount parte una sola
+	// volta, all'avvio, quando di solito nessun libro è ancora selezionato
 	componentDidMount() {
-		this.getComments();
+		if (this.props.asin) this.getComments();
+	}
+
+	// Parte a ogni aggiornamento (anche dopo ogni setState di questo componente).
+	// La condizione su prevProps è fondamentale: senza, getComments farebbe
+	// setState → nuovo componentDidUpdate → nuova fetch → ... loop infinito
+	componentDidUpdate(prevProps) {
+		if (prevProps.asin !== this.props.asin) {
+			if (this.props.asin) {
+				this.getComments(); // nuovo libro: carico le sue recensioni
+			} else {
+				// libro deselezionato: render mostra il messaggio iniziale,
+				// basta annullare un'eventuale richiesta ancora in corso
+				this.controller?.abort();
+			}
+		}
 	}
 
 	componentWillUnmount() {
@@ -73,10 +94,23 @@ class CommentArea extends Component {
 
 	render() {
 		const { comments, isLoading, fetchError } = this.state;
+		const { asin } = this.props;
 
 		if (!TOKEN) {
 			return (
 				<ErrorAlert message='manca VITE_API_TOKEN nel file .env (poi riavvia npm run dev)' />
+			);
+		}
+
+		if (!asin) {
+			return (
+				<div>
+					<h6>Recensioni</h6>
+					<p className='small text-secondary'>
+						Clicca sulla copertina di un libro per vedere e scrivere le
+						recensioni.
+					</p>
+				</div>
 			);
 		}
 
@@ -94,7 +128,9 @@ class CommentArea extends Component {
 					comments={comments}
 					onDelete={this.deleteComment}
 				/>
-				<AddComment asin={this.props.asin} onAdded={this.addComment} />
+				{/* L'asin selezionato arriva fino ad AddComment per la POST.
+				    key={asin}: un modulo nuovo e vuoto per ogni libro */}
+				<AddComment key={asin} asin={asin} onAdded={this.addComment} />
 			</div>
 		);
 	}

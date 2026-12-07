@@ -2,3 +2,13 @@
 	aspect-ratio: 2 / 3;
 	object-fit: cover;
 }
+
+/* Da tablet in su le recensioni restano visibili mentre si scorre la griglia */
+@media (min-width: 768px) {
+	.comments-panel {
+		position: sticky;
+		top: 1rem;
+		max-height: calc(100vh - 2rem);
+		overflow-y: auto;
+	}
+}

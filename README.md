@@ -1,8 +1,16 @@
 # EpiBooks
 
-Esercizio EPICODE FS0326 · React (W9): catalogo di libri fantasy con ricerca, filtro per prezzo, ordinamenti e recensioni.
+Esercizio progressivo EPICODE FS0326 · React (W9 → W10): catalogo di libri fantasy con ricerca, filtro per prezzo, ordinamenti e recensioni.
 
-Cliccando la copertina di un libro si apre una finestra modale (`Modal` di React Bootstrap) con le recensioni: si possono leggere (GET), aggiungere (POST) ed eliminare (DELETE) tramite le API di striveschool-api.
+Le recensioni si possono leggere (GET), aggiungere (POST) ed eliminare (DELETE) tramite le API di striveschool-api.
+
+## W10-D1 · Miglioriamo EpiBooks
+
+- **Recensioni sempre visibili:** la modale non c'è più. La griglia dei libri occupa 8 colonne, la sezione recensioni le altre 4 e da tablet in su resta ferma (`position: sticky`) mentre si scorre.
+- **Elevazione dello stato:** `AllTheBooks` e `CommentArea` sono fratelli, quindi l'`asin` del libro selezionato sta nello stato di `App`. `App` passa `onSelect` alla griglia (`SingleBook` la chiama al click sulla copertina) e `asin` a `CommentArea`. Il libro selezionato ha il bordo rosso; un secondo click lo deseleziona.
+- **`componentDidUpdate`:** `CommentArea` ora resta sempre montata, quindi `componentDidMount` non basta più. In `componentDidUpdate(prevProps)` le recensioni si ricaricano solo se `prevProps.asin !== this.props.asin`. Senza questa condizione ogni `setState` della fetch provocherebbe un nuovo aggiornamento e quindi un loop infinito.
+- **Salvataggio sul libro giusto:** `AddComment` riceve l'`asin` selezionato e lo usa come `elementId` della POST. Con `key={asin}` React crea un modulo nuovo e vuoto per ogni libro.
+- **Cambio di libro a metà richiesta:** la GET precedente viene annullata con `AbortController`, e una recensione salvata per il libro di prima non viene aggiunta alla lista del nuovo.
 
 ## Avvio
 

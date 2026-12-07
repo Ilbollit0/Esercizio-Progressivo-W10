@@ -27,9 +27,13 @@ class AddComment extends Component {
 		}));
 	};
 
-	// POST: salva la nuova recensione
+	// POST: salva la nuova recensione sul libro selezionato (this.props.asin).
+	// CommentArea passa key={asin}: cambiando libro React crea un AddComment
+	// nuovo, quindi modulo e messaggi ripartono vuoti senza codice in più
+	// (un setState su un componente già smontato viene semplicemente ignorato)
 	handleSubmit = async (e) => {
 		e.preventDefault();
+		const { asin } = this.props; // il libro su cui si sta scrivendo adesso
 		this.setState({ isLoading: true, fetchError: null, sent: false });
 		try {
 			const response = await fetch(COMMENTS_URL, {
@@ -41,7 +45,7 @@ class AddComment extends Component {
 				body: JSON.stringify({
 					comment: this.state.review.comment,
 					rate: Number(this.state.review.rate),
-					elementId: this.props.asin,
+					elementId: asin,
 				}),
 			});
 			if (!response.ok) throw new Error(`HTTP ${response.status}`);

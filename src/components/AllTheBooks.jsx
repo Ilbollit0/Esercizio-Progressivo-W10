@@ -1,5 +1,5 @@
 import { Component } from 'react';
-import { Button, ButtonGroup, Col, Container, Form, Row } from 'react-bootstrap';
+import { Button, ButtonGroup, Col, Form, Row } from 'react-bootstrap';
 import fantasy from '../data/fantasy.json';
 import SingleBook from './SingleBook';
 
@@ -49,7 +49,7 @@ class AllTheBooks extends Component {
 			.toSorted(sorters[order]);
 
 		return (
-			<Container as='section'>
+			<section>
 				<Form onSubmit={(e) => e.preventDefault()}>
 					<Row className='g-2 mb-3'>
 						<Col md={8}>
@@ -115,12 +115,17 @@ class AllTheBooks extends Component {
 
 				<Row className='g-3'>
 					{books.map((book) => (
-						<Col xs={6} md={4} lg={3} key={book.asin}>
-							<SingleBook book={book} />
+						<Col xs={6} lg={4} key={book.asin}>
+							{/* selectedAsin e onSelect arrivano da App e passano a SingleBook */}
+							<SingleBook
+								book={book}
+								selected={book.asin === this.props.selectedAsin}
+								onSelect={this.props.onSelect}
+							/>
 						</Col>
 					))}
 				</Row>
-			</Container>
+			</section>
 		);
 	}
 }
