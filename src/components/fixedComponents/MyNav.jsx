@@ -1,6 +1,11 @@
-import { Container, Nav, Navbar } from 'react-bootstrap';
+import { useContext } from 'react';
+import { Button, Container, Nav, Navbar } from 'react-bootstrap';
+import { ThemeContext } from '../../ThemeContext';
 
 const MyNav = () => {
+	// useContext: legge tema e funzione direttamente da App, senza props
+	const { theme, toggleTheme } = useContext(ThemeContext);
+
 	return (
 		<Navbar expand='lg' bg='dark' data-bs-theme='dark'>
 			<Container>
@@ -12,6 +17,9 @@ const MyNav = () => {
 						<Nav.Link href='#'>About</Nav.Link>
 						<Nav.Link href='#'>Browse</Nav.Link>
 					</Nav>
+					<Button variant='outline-light' size='sm' onClick={toggleTheme}>
+						{theme === 'light' ? 'Tema scuro' : 'Tema chiaro'}
+					</Button>
 				</Navbar.Collapse>
 			</Container>
 		</Navbar>

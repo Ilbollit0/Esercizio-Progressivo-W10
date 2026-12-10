@@ -12,6 +12,15 @@ Le recensioni si possono leggere (GET), aggiungere (POST) ed eliminare (DELETE) 
 - **Salvataggio sul libro giusto:** `AddComment` riceve l'`asin` selezionato e lo usa come `elementId` della POST. Con `key={asin}` React crea un modulo nuovo e vuoto per ogni libro.
 - **Cambio di libro a metà richiesta:** la GET precedente viene annullata con `AbortController`, e una recensione salvata per il libro di prima non viene aggiunta alla lista del nuovo.
 
+## W10-D2 · React Hooks
+
+Tutti i componenti a classe (`App`, `AllTheBooks`, `CommentArea`, `AddComment`) sono diventati componenti a funzione, con le stesse funzionalità.
+
+- **`useState`** per libro selezionato, tema, filtri, ordinamento e modulo della recensione. Gli aggiornamenti che dipendono dal valore precedente sono in forma funzionale (`setFilters((prev) => ...)`).
+- **`useEffect`** nell'hook personalizzato `hooks/useComments.js`: sostituisce `componentDidMount`, `componentDidUpdate` e `componentWillUnmount`. Le dipendenze `[asin, version]` fanno il confronto con il valore precedente al posto di `prevProps`. La cleanup annulla la richiesta con `AbortController`, e in sviluppo StrictMode esegue l'effetto due volte (la prima richiesta viene annullata).
+- **`reload()`**: dopo una POST incrementa `version`, che è tra le dipendenze, e le recensioni si ricaricano.
+- **`useContext`**: `ThemeContext` porta tema chiaro/scuro (Bootstrap 5.3 `data-bs-theme`) alla navbar senza passarlo di props in props.
+
 ## Avvio
 
 ```bash
